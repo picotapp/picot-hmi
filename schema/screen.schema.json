@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://picotapp.com/schema/picot-hmi/screen.schema.json",
+  "title": "PICOT HMI 画面定義",
+  "description": "1 画面（L2）の画面定義。形はこの Schema、中身の決まりは画面作成基準 §9 の検査 C-1〜C-12 で確かめる。座標は論理座標（1600×900、20 刻み）。",
+  "type": "object",
+  "required": ["id", "title", "unit", "level", "canvas", "instances", "layout", "statics"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "standardVersion": { "type": "string", "description": "従った画面作成基準の版（例：画面作成基準 v0.1）" },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "画面ID（英小文字・数字・ハイフン）" },
+    "title": { "type": "string", "minLength": 1, "description": "画面名（ヘッダーに出る）" },
+    "unit": { "type": "string", "minLength": 1, "description": "ユニット・設備の名前" },
+    "level": { "enum": ["L2"], "description": "表示階層。この版は L2（ユニット概要）だけ" },
+    "canvas": {
+      "type": "object",
+      "required": ["width", "height"],
+      "additionalProperties": false,
+      "properties": { "width": { "const": 1600 }, "height": { "const": 900 } }
+    },
+    "instances": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/instance" }, "description": "機器（タグ）の一覧" },
+    "interlocks": { "type": "array", "items": { "$ref": "#/$defs/interlock" }, "description": "C&E表を形式変換したもの。中身は C&E表だけが決める" },
+    "layout": { "type": "array", "items": { "$ref": "#/$defs/layout" }, "description": "機器のシンボルの置き場所" },
+    "statics": { "type": "array", "items": { "$ref": "#/$defs/static" }, "description": "タンク・配管・信号線" },
+    "annotations": { "type": "array", "items": { "$ref": "#/$defs/annotation" }, "description": "解説ピン（PICOT サイトのデモだけ。実機の画面では空か省く）" }
+  },
+  "$defs": {
+    "priority": { "type": "integer", "minimum": 1, "maximum": 10, "description": "警報の優先度 1〜10（8 以上が高、5〜7 が中、4 以下が低）" },
+    "point": {
+      "type": "array",
+      "prefixItems": [{ "type": "number" }, { "type": "number" }],
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "[x, y]"
+    },
+    "pointRef": {
+      "description": "つなぐ先。機器のタグ（例：P-101）、タンクの口（例：TK-101.inlet）、または座標 {x, y}",
+      "anyOf": [
+        { "type": "string", "minLength": 1 },
+        {
+          "type": "object",
+          "required": ["x", "y"],
+          "additionalProperties": false,
+          "properties": { "x": { "type": "number" }, "y": { "type": "number" } }
+        }
+      ]
+    },
+    "alarm": {
+      "type": "object",
+      "required": ["limit", "priority"],
+      "additionalProperties": false,
+      "properties": { "limit": { "type": "number", "description": "設定値（工業単位）" }, "priority": { "$ref": "#/$defs/priority" } }
+    },
+    "change": {
+      "type": "object",
+      "required": ["warn"],
+      "additionalProperties": false,
+      "properties": {
+        "warn": { "type": "number", "exclusiveMinimum": 0, "description": "これより大きい変更は確認を強める" },
+        "max": { "type": "number", "exclusiveMinimum": 0, "description": "これより大きい変更は断る" }
+      }
+    },
+    "instance": {
+      "type": "object",
+      "required": ["tag", "template", "description", "params"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": { "type": "string", "minLength": 1, "description": "タグ名（ISA-5.1 の考え方。例：LT-101）" },
+        "template": { "enum": ["AnalogInput", "DigitalInput", "PidController", "Pump", "OnOffValve"], "description": "テンプレート（部品カタログを見る）" },
+        "description": { "type": "string", "minLength": 1, "description": "機器の説明（警報の文にも使う）" },
+        "params": { "type": "object" }
+      },
+      "allOf": [
+        { "if": { "required": ["template"], "properties": { "template": { "const": "AnalogInput" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/analogParams" } } } },
+        { "if": { "required": ["template"], "properties": { "template": { "const": "DigitalInput" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/digitalParams" } } } },
+        { "if": { "required": ["template"], "properties": { "template": { "const": "PidController" } } }, "then": { "properties": { "params": { "$ref": "#/$defs/pidParams" } } } },
+        { "if": { "required": ["template"], "properties": { "template": { "enum": ["Pump", "OnOffValve"] } } }, "then": { "properties": { "params": { "$ref": "#/$defs/deviceParams" } } } }
+      ]
+    },
+    "analogParams": {
+      "type": "object",
+      "required": ["eu", "rangeLo", "rangeHi"],
+      "additionalProperties": false,
+      "properties": {
+        "eu": { "type": "string", "minLength": 1, "description": "工業単位" },
+        "rangeLo": { "type": "number", "description": "レンジ下限" },
+        "rangeHi": { "type": "number", "description": "レンジ上限" },
+        "hysteresis": { "type": "number", "minimum": 0, "description": "警報の不感帯（工業単位）" },
+        "alarms": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "hh": { "$ref": "#/$defs/alarm" }, "h": { "$ref": "#/$defs/alarm" }, "l": { "$ref": "#/$defs/alarm" }, "ll": { "$ref": "#/$defs/alarm" } },
+          "description": "入力にある段だけ書く。無い段は警報なし"
+        },
+        "failurePriority": { "$ref": "#/$defs/priority", "description": "計器故障の警報の優先度（省略時 7）" }
+      }
+    },
+    "digitalParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activeText": { "type": "string", "description": "動作のときの文字（省略時「動作」）" },
+        "normalText": { "type": "string", "description": "正常のときの文字（省略時「正常」）" },
+        "alarmOnActive": { "type": "boolean", "description": "動作で警報を出す" },
+        "priority": { "$ref": "#/$defs/priority", "description": "動作の警報の優先度（省略時 9）" }
+      }
+    },
+    "pidParams": {
+      "type": "object",
+      "required": ["pvSource", "action", "outputValve"],
+      "additionalProperties": false,
+      "properties": {
+        "pvSource": { "type": "string", "minLength": 1, "description": "PV を取るアナログ入力のタグ" },
+        "eu": { "type": "string" },
+        "rangeLo": { "type": "number" },
+        "rangeHi": { "type": "number" },
+        "action": { "enum": ["direct", "reverse"], "description": "正動作（PV が上がると MV を上げる）・逆動作" },
+        "outputValve": { "type": "string", "minLength": 1, "description": "出力先の調節弁のタグ（layout に controlValve として置く）" },
+        "valveDescription": { "type": "string", "description": "調節弁の説明" },
+        "failAction": { "enum": ["close", "open", "hold"], "description": "調節弁のフェールアクション" },
+        "changeLimits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": { "sp": { "$ref": "#/$defs/change" }, "mv": { "$ref": "#/$defs/change" } },
+          "description": "1 回の操作で変えてよい幅（工業単位）"
+        },
+        "initial": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sp": { "type": "number" },
+            "mv": { "type": "number", "minimum": 0, "maximum": 100 },
+            "mode": { "enum": ["MAN", "AUT"] },
+            "pb": { "type": "number", "exclusiveMinimum": 0, "description": "比例帯 %" },
+            "ti": { "type": "number", "minimum": 0, "description": "積分時間 s（0 は積分なし）" },
+            "td": { "type": "number", "minimum": 0, "description": "微分時間 s" }
+          },
+          "description": "起動時の値（模擬と初期設定で使う。省略時は SP＝レンジの中ほど・AUT・PB 100・TI 60・TD 0）"
+        }
+      }
+    },
+    "deviceParams": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "failAction": { "enum": ["close", "open", "stop", "hold"], "description": "フェールアクション" },
+        "faultPriority": { "$ref": "#/$defs/priority", "description": "機器の失敗の警報の優先度（省略時 6）" },
+        "strokeTime": { "type": "number", "exclusiveMinimum": 0, "description": "起動・開閉にかかる秒数" }
+      }
+    },
+    "interlock": {
+      "type": "object",
+      "required": ["id", "description", "causes", "actions", "reset", "firstOut"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "description": "IL番号（C&E表のとおり）" },
+        "description": { "type": "string" },
+        "causes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["tag", "condition", "text"],
+            "additionalProperties": false,
+            "properties": {
+              "tag": { "type": "string" },
+              "condition": { "enum": ["active", "hh", "h", "l", "ll", "bad"], "description": "C&E表の 動作・HH・H・L・LL・故障" },
+              "text": { "type": "string" },
+              "delay": { "type": "number", "minimum": 0, "description": "原因が続いてからトリップまでの秒数（C&E表の遅延[s]。0 なら省く）" }
+            }
+          }
+        },
+        "actions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["tag", "action"],
+            "additionalProperties": false,
+            "properties": { "tag": { "type": "string" }, "action": { "enum": ["close", "open", "stop", "start"] } }
+          }
+        },
+        "reset": {
+          "type": "object",
+          "required": ["mode", "by", "text"],
+          "additionalProperties": false,
+          "properties": { "mode": { "enum": ["manual", "auto"] }, "by": { "enum": ["operator", "engineer"] }, "text": { "type": "string" } }
+        },
+        "firstOut": { "type": "boolean" },
+        "source": { "type": "string", "description": "元の C&E表のファイル名" }
+      }
+    },
+    "layout": {
+      "type": "object",
+      "required": ["tag", "symbol", "x", "y"],
+      "additionalProperties": false,
+      "properties": {
+        "tag": { "type": "string" },
+        "symbol": {
+          "enum": ["pump", "compressor", "blower", "agitator", "onOffValve", "fieldInstrument", "controllerInstrument", "controlValve"],
+          "description": "テンプレートに合うもの：AnalogInput・DigitalInput は fieldInstrument、PidController は controllerInstrument（出力弁は controlValve）、Pump は pump・compressor・blower・agitator、OnOffValve は onOffValve"
+        },
+        "body": { "enum": ["gate", "ball", "butterfly", "threeWay"], "description": "弁の本体の形（onOffValve・controlValve だけ）。既定 gate（仕切弁形）" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "tap": { "$ref": "#/$defs/point", "description": "計器の取り出し口（配管・タンクの上の点）。計器から点線で結ぶ" },
+        "of": { "type": "string", "description": "controlValve のとき、出力元の PID のタグ" }
+      }
+    },
+    "static": {
+      "type": "object",
+      "required": ["id", "type"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "type": { "enum": ["vessel", "pipe", "signal"] },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "width": { "type": "number", "exclusiveMinimum": 0 },
+        "height": { "type": "number", "exclusiveMinimum": 0 },
+        "levelFrom": { "type": "string", "description": "液面を描くアナログ入力のタグ（vessel）" },
+        "shape": { "enum": ["tank", "drum", "column", "heatExchanger"], "description": "容器の形（vessel）：tank 縦型タンク（既定）・drum 横型ドラム・column 塔・heatExchanger 熱交換器（シェル＆チューブ）" },
+        "ports": { "type": "object", "additionalProperties": { "$ref": "#/$defs/point" }, "description": "タンクの口（名前 → [x, y]）。配管は TK-101.inlet のように指す" },
+        "from": { "$ref": "#/$defs/pointRef" },
+        "to": { "$ref": "#/$defs/pointRef" },
+        "via": { "type": "array", "items": { "$ref": "#/$defs/point" }, "description": "曲がり角の点。各区間は水平か垂直" },
+        "label": { "type": "string" },
+        "arrow": { "type": "boolean", "description": "流れの向きの矢印を出す（pipe）" },
+        "lineNo": { "type": "string", "description": "ライン番号（P&ID の Line No.。pipe）" },
+        "joinFrom": { "type": "string", "description": "始点がほかの配管の上にある（合流・分岐）。その配管の id。from は {x, y} でその配管の上の点" },
+        "joinTo": { "type": "string", "description": "終点がほかの配管の上にある（ヘッダーへの合流など）。その配管の id。to は {x, y} でその配管の上の点" }
+      },
+      "allOf": [
+        { "if": { "required": ["type"], "properties": { "type": { "const": "vessel" } } }, "then": { "required": ["x", "y", "width", "height"] } },
+        { "if": { "required": ["type"], "properties": { "type": { "enum": ["pipe", "signal"] } } }, "then": { "required": ["from", "to"] } }
+      ]
+    },
+    "annotation": {
+      "type": "object",
+      "required": ["id", "topic"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "target": { "type": "string" },
+        "topic": { "type": "string" }
+      }
+    }
+  }
+}

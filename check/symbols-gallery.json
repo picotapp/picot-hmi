@@ -1,0 +1,376 @@
+{
+  "standardVersion": "画面作成基準 v0.3",
+  "id": "symbols-gallery",
+  "title": "シンボル見本帳（案）",
+  "unit": "P&ID でよく使う形",
+  "level": "L2",
+  "canvas": {
+    "width": 1600,
+    "height": 900
+  },
+  "instances": [
+    {
+      "tag": "AG-901",
+      "template": "Pump",
+      "description": "撹拌機",
+      "params": {}
+    },
+    {
+      "tag": "LT-902",
+      "template": "AnalogInput",
+      "description": "D-902 液面",
+      "params": {
+        "eu": "%",
+        "rangeLo": 0,
+        "rangeHi": 100,
+        "alarms": {
+          "h": {
+            "limit": 80,
+            "priority": 5
+          },
+          "l": {
+            "limit": 20,
+            "priority": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "P-911",
+      "template": "Pump",
+      "description": "渦巻きポンプ",
+      "params": {}
+    },
+    {
+      "tag": "K-912",
+      "template": "Pump",
+      "description": "圧縮機",
+      "params": {}
+    },
+    {
+      "tag": "B-913",
+      "template": "Pump",
+      "description": "ブロワー",
+      "params": {}
+    },
+    {
+      "tag": "XV-921",
+      "template": "OnOffValve",
+      "description": "仕切弁形",
+      "params": {}
+    },
+    {
+      "tag": "XV-922",
+      "template": "OnOffValve",
+      "description": "ボール弁",
+      "params": {}
+    },
+    {
+      "tag": "XV-923",
+      "template": "OnOffValve",
+      "description": "バタフライ弁",
+      "params": {}
+    },
+    {
+      "tag": "XV-924",
+      "template": "OnOffValve",
+      "description": "三方弁",
+      "params": {}
+    },
+    {
+      "tag": "FT-931",
+      "template": "AnalogInput",
+      "description": "流量",
+      "params": {
+        "eu": "m3/h",
+        "rangeLo": 0,
+        "rangeHi": 100
+      }
+    },
+    {
+      "tag": "FIC-931",
+      "template": "PidController",
+      "description": "流量調節",
+      "params": {
+        "pvSource": "FT-931",
+        "action": "reverse",
+        "outputValve": "FV-931",
+        "valveDescription": "流量調節弁（バタフライ）"
+      }
+    }
+  ],
+  "layout": [
+    {
+      "tag": "AG-901",
+      "symbol": "agitator",
+      "x": 220,
+      "y": 100
+    },
+    {
+      "tag": "LT-902",
+      "symbol": "fieldInstrument",
+      "x": 340,
+      "y": 380,
+      "tap": [
+        340,
+        300
+      ]
+    },
+    {
+      "tag": "P-911",
+      "symbol": "pump",
+      "x": 120,
+      "y": 600
+    },
+    {
+      "tag": "K-912",
+      "symbol": "compressor",
+      "x": 300,
+      "y": 600
+    },
+    {
+      "tag": "B-913",
+      "symbol": "blower",
+      "x": 480,
+      "y": 600
+    },
+    {
+      "tag": "XV-921",
+      "symbol": "onOffValve",
+      "x": 700,
+      "y": 600
+    },
+    {
+      "tag": "XV-922",
+      "symbol": "onOffValve",
+      "body": "ball",
+      "x": 860,
+      "y": 600
+    },
+    {
+      "tag": "XV-923",
+      "symbol": "onOffValve",
+      "body": "butterfly",
+      "x": 1020,
+      "y": 600
+    },
+    {
+      "tag": "XV-924",
+      "symbol": "onOffValve",
+      "body": "threeWay",
+      "x": 1180,
+      "y": 600
+    },
+    {
+      "tag": "FT-931",
+      "symbol": "fieldInstrument",
+      "x": 1300,
+      "y": 340,
+      "tap": [
+        1300,
+        760
+      ]
+    },
+    {
+      "tag": "FIC-931",
+      "symbol": "controllerInstrument",
+      "x": 1300,
+      "y": 160
+    },
+    {
+      "tag": "FV-931",
+      "symbol": "controlValve",
+      "of": "FIC-931",
+      "body": "butterfly",
+      "x": 1420,
+      "y": 760
+    }
+  ],
+  "statics": [
+    {
+      "id": "TK-901",
+      "type": "vessel",
+      "shape": "tank",
+      "x": 60,
+      "y": 140,
+      "width": 200,
+      "height": 280
+    },
+    {
+      "id": "D-902",
+      "type": "vessel",
+      "shape": "drum",
+      "x": 300,
+      "y": 180,
+      "width": 260,
+      "height": 120,
+      "levelFrom": "LT-902"
+    },
+    {
+      "id": "T-903",
+      "type": "vessel",
+      "shape": "column",
+      "x": 640,
+      "y": 100,
+      "width": 100,
+      "height": 380
+    },
+    {
+      "id": "E-904",
+      "type": "vessel",
+      "shape": "heatExchanger",
+      "x": 820,
+      "y": 200,
+      "width": 320,
+      "height": 140,
+      "ports": {
+        "tubeIn": [
+          820,
+          270
+        ]
+      }
+    },
+    {
+      "id": "hdr",
+      "type": "pipe",
+      "from": {
+        "x": 60,
+        "y": 780
+      },
+      "to": {
+        "x": 1180,
+        "y": 780
+      },
+      "arrow": true,
+      "lineNo": "100-P-001",
+      "label": "ヘッダー"
+    },
+    {
+      "id": "br-p",
+      "type": "pipe",
+      "from": "P-911",
+      "to": {
+        "x": 200,
+        "y": 780
+      },
+      "joinTo": "hdr",
+      "arrow": true,
+      "via": [
+        [
+          200,
+          600
+        ]
+      ]
+    },
+    {
+      "id": "br-k",
+      "type": "pipe",
+      "from": "K-912",
+      "to": {
+        "x": 380,
+        "y": 780
+      },
+      "joinTo": "hdr",
+      "arrow": true,
+      "via": [
+        [
+          380,
+          600
+        ]
+      ]
+    },
+    {
+      "id": "line-v",
+      "type": "pipe",
+      "from": {
+        "x": 600,
+        "y": 600
+      },
+      "to": "XV-921",
+      "arrow": true
+    },
+    {
+      "id": "line-v2",
+      "type": "pipe",
+      "from": "XV-921",
+      "to": "XV-922"
+    },
+    {
+      "id": "line-v3",
+      "type": "pipe",
+      "from": "XV-922",
+      "to": "XV-923"
+    },
+    {
+      "id": "line-v4",
+      "type": "pipe",
+      "from": "XV-923",
+      "to": "XV-924"
+    },
+    {
+      "id": "line-v5",
+      "type": "pipe",
+      "from": "XV-924",
+      "to": {
+        "x": 1180,
+        "y": 700
+      }
+    },
+    {
+      "id": "line-e",
+      "type": "pipe",
+      "from": {
+        "x": 760,
+        "y": 270
+      },
+      "to": "E-904.tubeIn",
+      "arrow": true
+    },
+    {
+      "id": "line-fv",
+      "type": "pipe",
+      "from": {
+        "x": 1260,
+        "y": 760
+      },
+      "to": "FV-931",
+      "arrow": true,
+      "lineNo": "50-W-012"
+    },
+    {
+      "id": "line-fv2",
+      "type": "pipe",
+      "from": "FV-931",
+      "to": {
+        "x": 1560,
+        "y": 760
+      }
+    },
+    {
+      "id": "sig-ft",
+      "type": "signal",
+      "from": "FT-931",
+      "to": "FIC-931"
+    },
+    {
+      "id": "sig-fv",
+      "type": "signal",
+      "from": "FIC-931",
+      "to": "FV-931",
+      "via": [
+        [
+          1240,
+          160
+        ],
+        [
+          1240,
+          520
+        ],
+        [
+          1420,
+          520
+        ]
+      ]
+    }
+  ]
+}

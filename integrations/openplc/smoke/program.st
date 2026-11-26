@@ -1,0 +1,18 @@
+PROGRAM Main
+VAR
+  Alive AT %MW0 : INT;
+  Level AT %MD1 : REAL;
+END_VAR
+Alive := Alive + 1;
+IF Alive > 30000 THEN
+  Alive := 0;
+END_IF;
+Level := 49.6;
+END_PROGRAM
+
+CONFIGURATION Config0
+  RESOURCE Res0 ON PLC
+    TASK MainTask(INTERVAL := T#100ms, PRIORITY := 0);
+    PROGRAM Inst0 WITH MainTask : Main;
+  END_RESOURCE
+END_CONFIGURATION

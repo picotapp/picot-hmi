@@ -1,0 +1,331 @@
+{
+  "$schema": "../../../schema/screen.schema.json",
+  "standardVersion": "画面作成基準 v0.3",
+  "id": "water-supply-pumps",
+  "title": "送水ポンプ P-301A/B",
+  "unit": "用水設備",
+  "level": "L2",
+  "canvas": {
+    "width": 1600,
+    "height": 900
+  },
+  "instances": [
+    {
+      "tag": "LT-301",
+      "template": "AnalogInput",
+      "description": "TK-301 用水槽 液面",
+      "params": {
+        "eu": "%",
+        "rangeLo": 0,
+        "rangeHi": 100,
+        "alarms": {
+          "h": {
+            "limit": 85,
+            "priority": 4
+          },
+          "l": {
+            "limit": 25,
+            "priority": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "LSLL-301",
+      "template": "DigitalInput",
+      "description": "TK-301 液面下下限",
+      "params": {
+        "alarmOnActive": true,
+        "priority": 9
+      }
+    },
+    {
+      "tag": "P-301A",
+      "template": "Pump",
+      "description": "送水ポンプ A",
+      "params": {
+        "faultPriority": 6
+      }
+    },
+    {
+      "tag": "P-301B",
+      "template": "Pump",
+      "description": "送水ポンプ B（予備）",
+      "params": {
+        "faultPriority": 6
+      }
+    },
+    {
+      "tag": "PT-301",
+      "template": "AnalogInput",
+      "description": "送水ヘッダー圧力",
+      "params": {
+        "eu": "MPa",
+        "rangeLo": 0,
+        "rangeHi": 1.6,
+        "alarms": {
+          "h": {
+            "limit": 1.2,
+            "priority": 5
+          },
+          "l": {
+            "limit": 0.3,
+            "priority": 5
+          }
+        }
+      }
+    },
+    {
+      "tag": "FT-301",
+      "template": "AnalogInput",
+      "description": "送水流量",
+      "params": {
+        "eu": "m3/h",
+        "rangeLo": 0,
+        "rangeHi": 200
+      }
+    },
+    {
+      "tag": "FIC-301",
+      "template": "PidController",
+      "description": "送水流量調節",
+      "params": {
+        "pvSource": "FT-301",
+        "eu": "m3/h",
+        "rangeLo": 0,
+        "rangeHi": 200,
+        "action": "reverse",
+        "outputValve": "FV-301",
+        "valveDescription": "送水流量調節弁",
+        "failAction": "open"
+      }
+    }
+  ],
+  "interlocks": [
+    {
+      "id": "IL-301",
+      "description": "TK-301 液面下下限 送水ポンプ停止",
+      "causes": [
+        {
+          "tag": "LSLL-301",
+          "condition": "active",
+          "text": "TK-301 液面下下限 動作"
+        }
+      ],
+      "actions": [
+        {
+          "tag": "P-301A",
+          "action": "stop"
+        },
+        {
+          "tag": "P-301B",
+          "action": "stop"
+        }
+      ],
+      "reset": {
+        "mode": "manual",
+        "by": "operator",
+        "text": "LSLL-301 正常復帰後、リセット操作で解除"
+      },
+      "firstOut": true,
+      "source": "CE表.csv"
+    }
+  ],
+  "layout": [
+    {
+      "tag": "LT-301",
+      "symbol": "fieldInstrument",
+      "x": 420,
+      "y": 260,
+      "tap": [
+        360,
+        260
+      ]
+    },
+    {
+      "tag": "LSLL-301",
+      "symbol": "fieldInstrument",
+      "x": 420,
+      "y": 440,
+      "tap": [
+        360,
+        440
+      ]
+    },
+    {
+      "tag": "P-301A",
+      "symbol": "pump",
+      "x": 560,
+      "y": 560
+    },
+    {
+      "tag": "P-301B",
+      "symbol": "pump",
+      "x": 560,
+      "y": 740
+    },
+    {
+      "tag": "PT-301",
+      "symbol": "fieldInstrument",
+      "x": 800,
+      "y": 420,
+      "tap": [
+        800,
+        560
+      ]
+    },
+    {
+      "tag": "FT-301",
+      "symbol": "fieldInstrument",
+      "x": 1080,
+      "y": 420,
+      "tap": [
+        1080,
+        560
+      ]
+    },
+    {
+      "tag": "FIC-301",
+      "symbol": "controllerInstrument",
+      "x": 1080,
+      "y": 200
+    },
+    {
+      "tag": "FV-301",
+      "symbol": "controlValve",
+      "of": "FIC-301",
+      "x": 1340,
+      "y": 560
+    }
+  ],
+  "statics": [
+    {
+      "id": "TK-301",
+      "type": "vessel",
+      "shape": "tank",
+      "x": 160,
+      "y": 140,
+      "width": 200,
+      "height": 360,
+      "levelFrom": "LT-301",
+      "ports": {
+        "inlet": [
+          160,
+          200
+        ],
+        "outlet": [
+          260,
+          500
+        ]
+      }
+    },
+    {
+      "id": "line-src",
+      "type": "pipe",
+      "from": {
+        "x": 40,
+        "y": 200
+      },
+      "to": "TK-301.inlet",
+      "label": "用水 受入",
+      "arrow": true
+    },
+    {
+      "id": "line-suc-a",
+      "type": "pipe",
+      "from": "TK-301.outlet",
+      "to": "P-301A",
+      "via": [
+        [
+          260,
+          560
+        ]
+      ]
+    },
+    {
+      "id": "line-suc-b",
+      "type": "pipe",
+      "from": {
+        "x": 260,
+        "y": 560
+      },
+      "joinFrom": "line-suc-a",
+      "to": "P-301B",
+      "via": [
+        [
+          260,
+          740
+        ]
+      ]
+    },
+    {
+      "id": "line-header",
+      "type": "pipe",
+      "from": "P-301A",
+      "to": {
+        "x": 760,
+        "y": 560
+      },
+      "label": "送水ヘッダー"
+    },
+    {
+      "id": "line-hdr-fv",
+      "type": "pipe",
+      "from": {
+        "x": 760,
+        "y": 560
+      },
+      "joinFrom": "line-header",
+      "to": "FV-301"
+    },
+    {
+      "id": "line-dis-b",
+      "type": "pipe",
+      "from": "P-301B",
+      "to": {
+        "x": 700,
+        "y": 560
+      },
+      "joinTo": "line-header",
+      "via": [
+        [
+          700,
+          740
+        ]
+      ]
+    },
+    {
+      "id": "line-out",
+      "type": "pipe",
+      "from": "FV-301",
+      "to": {
+        "x": 1560,
+        "y": 560
+      },
+      "label": "送水先",
+      "arrow": true
+    },
+    {
+      "id": "sig-ft-fic",
+      "type": "signal",
+      "from": "FT-301",
+      "to": "FIC-301"
+    },
+    {
+      "id": "sig-fic-fv",
+      "type": "signal",
+      "from": "FIC-301",
+      "to": "FV-301",
+      "via": [
+        [
+          1080,
+          120
+        ],
+        [
+          1340,
+          120
+        ]
+      ]
+    }
+  ]
+}

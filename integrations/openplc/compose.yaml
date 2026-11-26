@@ -1,0 +1,27 @@
+# OpenPLC Runtime v4（検証用）。ポートはこのマシンの中だけ（127.0.0.1）に開く
+# 3000・3001 は使わない（Kurabase）。HMI 06 の 6 章：API 8443、Modbus 1502
+services:
+  openplc:
+    image: ghcr.io/autonomy-logic/openplc-runtime:latest  # v4.3.2（image の version ラベルで確認）
+    container_name: picot-openplc
+    ports:
+      - "127.0.0.1:8443:8443"
+      - "127.0.0.1:1502:502"
+    cap_add: [SYS_NICE, SYS_RESOURCE]
+    volumes:
+      - picot-openplc-data:/var/run/runtime
+    restart: "no"
+  # 既存システム風の PLC（HMI 06 の 12 章。代行モードの試験）。API 8444、Modbus 1503
+  openplc-legacy:
+    image: ghcr.io/autonomy-logic/openplc-runtime:latest
+    container_name: picot-openplc-legacy
+    ports:
+      - "127.0.0.1:8444:8443"
+      - "127.0.0.1:1503:502"
+    cap_add: [SYS_NICE, SYS_RESOURCE]
+    volumes:
+      - picot-openplc-legacy-data:/var/run/runtime
+    restart: "no"
+volumes:
+  picot-openplc-data:
+  picot-openplc-legacy-data:

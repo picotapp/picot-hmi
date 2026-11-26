@@ -1,0 +1,94 @@
+{
+  "$schema": "../../../schema/screen.schema.json",
+  "standardVersion": "画面作成基準 v0.3",
+  "id": "tank-level-control",
+  "title": "TK-101 液面制御",
+  "unit": "受入タンク設備",
+  "level": "L2",
+  "canvas": { "width": 1600, "height": 900 },
+
+  "instances": [
+    {
+      "tag": "LT-101", "template": "AnalogInput", "description": "TK-101 液面",
+      "params": { "eu": "%", "rangeLo": 0, "rangeHi": 100, "hysteresis": 1,
+        "alarms": { "hh": { "limit": 90, "priority": 8 }, "h": { "limit": 80, "priority": 5 },
+                    "l": { "limit": 20, "priority": 5 }, "ll": { "limit": 10, "priority": 8 } },
+        "failurePriority": 7 }
+    },
+    {
+      "tag": "TT-101", "template": "AnalogInput", "description": "TK-101 温度",
+      "params": { "eu": "℃", "rangeLo": 0, "rangeHi": 100, "hysteresis": 1,
+        "alarms": { "h": { "limit": 60, "priority": 5 }, "hh": { "limit": 70, "priority": 8 } },
+        "failurePriority": 7 }
+    },
+    {
+      "tag": "PT-101", "template": "AnalogInput", "description": "P-101 吐出圧力",
+      "params": { "eu": "MPa", "rangeLo": 0, "rangeHi": 1.0, "hysteresis": 0.01,
+        "alarms": { "l": { "limit": 0.1, "priority": 4 } },
+        "failurePriority": 7 }
+    },
+    {
+      "tag": "LSHH-101", "template": "DigitalInput", "description": "TK-101 液面上上限",
+      "params": { "activeText": "動作", "normalText": "正常", "alarmOnActive": true, "priority": 9 }
+    },
+    {
+      "tag": "LIC-101", "template": "PidController", "description": "TK-101 液面調節",
+      "params": { "pvSource": "LT-101", "eu": "%", "rangeLo": 0, "rangeHi": 100,
+        "action": "direct", "outputValve": "LV-101", "valveDescription": "TK-101 払い出し調節弁", "failAction": "close",
+        "changeLimits": { "sp": { "warn": 10 }, "mv": { "warn": 10 } } }
+    },
+    {
+      "tag": "P-101", "template": "Pump", "description": "TK-101 受入ポンプ",
+      "params": { "faultPriority": 6, "strokeTime": 2 }
+    },
+    {
+      "tag": "XV-101", "template": "OnOffValve", "description": "TK-101 受入緊急遮断弁",
+      "params": { "failAction": "close", "faultPriority": 6, "strokeTime": 6 }
+    }
+  ],
+
+  "interlocks": [
+    { "id": "IL-101", "description": "TK-101 液面上上限 受入停止",
+      "causes": [ { "tag": "LSHH-101", "condition": "active", "text": "TK-101 液面上上限 動作" } ],
+      "actions": [ { "tag": "XV-101", "action": "close" }, { "tag": "P-101", "action": "stop" } ],
+      "reset": { "mode": "manual", "by": "operator", "text": "LSHH-101 正常復帰後、リセット操作で解除" },
+      "firstOut": true, "source": "例_CE表_タンク液面制御.csv" }
+  ],
+
+  "layout": [
+    { "tag": "P-101", "symbol": "pump", "x": 240, "y": 600 },
+    { "tag": "PT-101", "symbol": "fieldInstrument", "x": 380, "y": 460, "tap": [380, 600] },
+    { "tag": "XV-101", "symbol": "onOffValve", "x": 520, "y": 600 },
+    { "tag": "LSHH-101", "symbol": "fieldInstrument", "x": 1060, "y": 300, "tap": [960, 300] },
+    { "tag": "LT-101", "symbol": "fieldInstrument", "x": 1060, "y": 460, "tap": [960, 460] },
+    { "tag": "TT-101", "symbol": "fieldInstrument", "x": 1060, "y": 620, "tap": [960, 620] },
+    { "tag": "LIC-101", "symbol": "controllerInstrument", "x": 1320, "y": 460 },
+    { "tag": "LV-101", "symbol": "controlValve", "of": "LIC-101", "x": 1320, "y": 780 }
+  ],
+
+  "statics": [
+    { "id": "TK-101", "type": "vessel", "x": 700, "y": 260, "width": 260, "height": 460,
+      "levelFrom": "LT-101", "ports": { "inlet": [700, 340], "outlet": [840, 720] } },
+    { "id": "line-src", "type": "pipe", "from": { "x": 60, "y": 600 }, "to": "P-101", "label": "受入" },
+    { "id": "line-p-xv", "type": "pipe", "from": "P-101", "to": "XV-101" },
+    { "id": "line-xv-tk", "type": "pipe", "from": "XV-101", "to": "TK-101.inlet", "via": [[600, 600], [600, 340]] },
+    { "id": "line-tk-lv", "type": "pipe", "from": "TK-101.outlet", "to": "LV-101", "via": [[840, 780]] },
+    { "id": "line-dis", "type": "pipe", "from": "LV-101", "to": { "x": 1540, "y": 780 }, "label": "払い出し" },
+    { "id": "sig-lt-lic", "type": "signal", "from": "LT-101", "to": "LIC-101", "via": [[1060, 540], [1270, 540], [1270, 460]] },
+    { "id": "sig-lic-lv", "type": "signal", "from": "LIC-101", "to": "LV-101" }
+  ],
+
+  "annotations": [
+    {"id": "why-gray", "x": 80, "y": 100, "topic": "isa101-grayscale"},
+    {"id": "why-bar", "x": 1240, "y": 432, "target": "LT-101", "topic": "isa101-analog-indicator"},
+    {"id": "why-trend", "x": 1262, "y": 668, "target": "TT-101", "topic": "isa101-trend"},
+    {"id": "why-equipment-state", "x": 180, "y": 548, "target": "P-101", "topic": "isa101-equipment-state"},
+    {"id": "why-alarm-shape", "x": 1245, "y": 28, "topic": "isa101-alarm-redundancy"},
+    {"id": "why-bad-value", "x": 1530, "y": 380, "target": "LIC-101", "topic": "isa101-bad-value"},
+    {"id": "why-faceplate", "x": 1288, "y": 418, "target": "LIC-101", "topic": "isa101-hierarchy"},
+    {"id": "why-interlock", "x": 470, "y": 548, "target": "XV-101", "topic": "isa101-interlock"},
+    {"id": "why-no-animation", "x": 690, "y": 236, "target": "TK-101", "topic": "isa101-no-animation"},
+    {"id": "why-not-pid", "x": 440, "y": 640, "topic": "isa101-not-pid"},
+    {"id": "why-not-just-gray", "x": 276, "y": 28, "topic": "isa101-not-just-gray"}
+  ]
+}

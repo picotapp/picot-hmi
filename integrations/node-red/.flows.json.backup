@@ -1,0 +1,261 @@
+[
+  {
+    "id": "picot_tab",
+    "type": "tab",
+    "label": "PICOT タンク（OpenPLC）",
+    "disabled": false,
+    "info": "HMI 06 の 11 章。flows.json は make-flows.mjs が作る"
+  },
+  {
+    "id": "mb_client",
+    "type": "modbus-client",
+    "name": "OpenPLC",
+    "clienttype": "tcp",
+    "bufferCommands": true,
+    "stateLogEnabled": false,
+    "queueLogEnabled": false,
+    "failureLogEnabled": false,
+    "tcpHost": "127.0.0.1",
+    "tcpPort": "1502",
+    "tcpType": "DEFAULT",
+    "serialPort": "",
+    "serialType": "RTU-BUFFERD",
+    "serialBaudrate": "9600",
+    "serialDatabits": "8",
+    "serialStopbits": "1",
+    "serialParity": "none",
+    "serialConnectionDelay": "100",
+    "serialAsciiResponseStartDelimiter": "0x3A",
+    "unit_id": "1",
+    "commandDelay": "1",
+    "clientTimeout": "1000",
+    "reconnectOnTimeout": true,
+    "reconnectTimeout": "2000",
+    "parallelUnitIdsAllowed": true,
+    "showErrors": false,
+    "showWarnings": false,
+    "showLogs": false
+  },
+  {
+    "id": "ws_listener",
+    "type": "websocket-listener",
+    "path": "/ws/tank",
+    "wholemsg": "false"
+  },
+  {
+    "id": "f_init",
+    "type": "function",
+    "z": "picot_tab",
+    "name": "bridge を作る",
+    "func": "return null;\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "const P = global.get(\"picot\");\nglobal.set(\"bridge\", new P.PlcBridge(global.get(\"screen\"), global.get(\"blockMap\")));\nnode.status({ fill: \"grey\", shape: \"dot\", text: \"bridge 準備済み\" });",
+    "finalize": "",
+    "libs": [],
+    "x": 170,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "i_poll",
+    "type": "inject",
+    "z": "picot_tab",
+    "name": "500 ms ごと",
+    "props": [],
+    "repeat": "0.5",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "",
+    "x": 150,
+    "y": 120,
+    "wires": [
+      [
+        "f_ranges"
+      ]
+    ]
+  },
+  {
+    "id": "f_ranges",
+    "type": "function",
+    "z": "picot_tab",
+    "name": "読む範囲",
+    "func": "const b = global.get(\"bridge\");\nif (!b) return null;\nconst rs = b.readRanges();\nflow.set(\"pending\", rs.length);\nif (!rs.length) return null;\nreturn [rs.map((r) => ({ topic: \"read \" + r.address, payload: { fc: 3, unitid: 1, address: r.address, quantity: r.quantity } }))];\n",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 120,
+    "wires": [
+      [
+        "mb_get"
+      ]
+    ]
+  },
+  {
+    "id": "mb_get",
+    "type": "modbus-flex-getter",
+    "z": "picot_tab",
+    "name": "保持レジスタを読む（FC3）",
+    "showStatusActivities": false,
+    "showErrors": false,
+    "showWarnings": false,
+    "logIOActivities": false,
+    "server": "mb_client",
+    "useIOFile": false,
+    "ioFile": "",
+    "useIOForPayload": false,
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "enableDeformedMessages": false,
+    "startDelayTime": "",
+    "x": 560,
+    "y": 120,
+    "wires": [
+      [
+        "f_read"
+      ],
+      []
+    ]
+  },
+  {
+    "id": "f_read",
+    "type": "function",
+    "z": "picot_tab",
+    "name": "読めた値 → poll",
+    "func": "\nconst UNIT = 1;\nfunction send(out) {\n  const ws = out.toClient.map((c) => {\n    const m = { payload: JSON.stringify(c.msg) };\n    if (c.session) m._session = { type: \"websocket\", id: c.session };\n    return m;\n  });\n  const mb = out.writes.map((w) => ({ topic: \"write \" + w.address, payload: { fc: 16, unitid: UNIT, address: w.address, quantity: w.values.length, value: w.values } }));\n  return [ws.length ? ws : null, mb.length ? mb : null];\n}\nconst b = global.get(\"bridge\");\nif (!b || !msg.modbusRequest) return null;\nb.onRead(Number(msg.modbusRequest.address), msg.payload);\nconst left = (flow.get(\"pending\") || 0) - 1;\nflow.set(\"pending\", left);\nif (left !== 0) return null;\nreturn send(b.poll());\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 800,
+    "y": 120,
+    "wires": [
+      [
+        "ws_out"
+      ],
+      [
+        "mb_write"
+      ]
+    ]
+  },
+  {
+    "id": "i_tick",
+    "type": "inject",
+    "z": "picot_tab",
+    "name": "1 s ごと",
+    "props": [],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1.5",
+    "topic": "",
+    "x": 140,
+    "y": 200,
+    "wires": [
+      [
+        "f_tick"
+      ]
+    ]
+  },
+  {
+    "id": "f_tick",
+    "type": "function",
+    "z": "picot_tab",
+    "name": "tick（通信の状態・時間切れ）",
+    "func": "\nconst UNIT = 1;\nfunction send(out) {\n  const ws = out.toClient.map((c) => {\n    const m = { payload: JSON.stringify(c.msg) };\n    if (c.session) m._session = { type: \"websocket\", id: c.session };\n    return m;\n  });\n  const mb = out.writes.map((w) => ({ topic: \"write \" + w.address, payload: { fc: 16, unitid: UNIT, address: w.address, quantity: w.values.length, value: w.values } }));\n  return [ws.length ? ws : null, mb.length ? mb : null];\n}\nconst b = global.get(\"bridge\");\nif (!b) return null;\nreturn send(b.tick());\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 370,
+    "y": 200,
+    "wires": [
+      [
+        "ws_out"
+      ],
+      [
+        "mb_write"
+      ]
+    ]
+  },
+  {
+    "id": "ws_in",
+    "type": "websocket in",
+    "z": "picot_tab",
+    "name": "画面から",
+    "server": "ws_listener",
+    "client": "",
+    "x": 140,
+    "y": 280,
+    "wires": [
+      [
+        "f_client"
+      ]
+    ]
+  },
+  {
+    "id": "f_client",
+    "type": "function",
+    "z": "picot_tab",
+    "name": "画面のメッセージ",
+    "func": "\nconst UNIT = 1;\nfunction send(out) {\n  const ws = out.toClient.map((c) => {\n    const m = { payload: JSON.stringify(c.msg) };\n    if (c.session) m._session = { type: \"websocket\", id: c.session };\n    return m;\n  });\n  const mb = out.writes.map((w) => ({ topic: \"write \" + w.address, payload: { fc: 16, unitid: UNIT, address: w.address, quantity: w.values.length, value: w.values } }));\n  return [ws.length ? ws : null, mb.length ? mb : null];\n}\nconst b = global.get(\"bridge\");\nif (!b) return null;\nreturn send(b.onClient(String(msg.payload), msg._session && msg._session.id));\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 340,
+    "y": 280,
+    "wires": [
+      [
+        "ws_out"
+      ],
+      [
+        "mb_write"
+      ]
+    ]
+  },
+  {
+    "id": "ws_out",
+    "type": "websocket out",
+    "z": "picot_tab",
+    "name": "画面へ",
+    "server": "ws_listener",
+    "client": "",
+    "x": 1060,
+    "y": 200,
+    "wires": []
+  },
+  {
+    "id": "mb_write",
+    "type": "modbus-flex-write",
+    "z": "picot_tab",
+    "name": "書く（FC16、順に）",
+    "showStatusActivities": false,
+    "showErrors": true,
+    "showWarnings": true,
+    "server": "mb_client",
+    "emptyMsgOnFail": false,
+    "keepMsgProperties": false,
+    "delayOnStart": false,
+    "startDelayTime": "",
+    "x": 1080,
+    "y": 280,
+    "wires": [
+      [],
+      []
+    ]
+  }
+]

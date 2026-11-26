@@ -1,0 +1,312 @@
+{
+  "standardVersion": "画面作成基準 v0.3",
+  "id": "hx-outlet-temp",
+  "title": "E-201 出口温度制御",
+  "unit": "加熱設備",
+  "level": "L2",
+  "canvas": {
+    "width": 1600,
+    "height": 900
+  },
+  "instances": [
+    {
+      "tag": "TT-201",
+      "template": "AnalogInput",
+      "description": "E-201 出口温度",
+      "params": {
+        "eu": "℃",
+        "rangeLo": 0,
+        "rangeHi": 150,
+        "alarms": {
+          "h": {
+            "limit": 95,
+            "priority": 5
+          },
+          "hh": {
+            "limit": 105,
+            "priority": 8
+          }
+        }
+      }
+    },
+    {
+      "tag": "TT-202",
+      "template": "AnalogInput",
+      "description": "E-201 入口温度",
+      "params": {
+        "eu": "℃",
+        "rangeLo": 0,
+        "rangeHi": 100,
+        "alarms": {
+          "h": {
+            "limit": 70,
+            "priority": 4
+          }
+        }
+      }
+    },
+    {
+      "tag": "FT-201",
+      "template": "AnalogInput",
+      "description": "E-201 プロセス液流量",
+      "params": {
+        "eu": "m3/h",
+        "rangeLo": 0,
+        "rangeHi": 50,
+        "alarms": {
+          "l": {
+            "limit": 10,
+            "priority": 5
+          },
+          "ll": {
+            "limit": 5,
+            "priority": 8
+          }
+        }
+      }
+    },
+    {
+      "tag": "TIC-201",
+      "template": "PidController",
+      "description": "E-201 出口温度調節",
+      "params": {
+        "pvSource": "TT-201",
+        "eu": "℃",
+        "rangeLo": 0,
+        "rangeHi": 150,
+        "action": "reverse",
+        "outputValve": "TV-201",
+        "valveDescription": "E-201 加熱蒸気調節弁",
+        "failAction": "close",
+        "initial": {
+          "sp": 80
+        }
+      }
+    },
+    {
+      "tag": "P-201",
+      "template": "Pump",
+      "description": "E-201 プロセス液ポンプ",
+      "params": {
+        "faultPriority": 6
+      }
+    },
+    {
+      "tag": "XV-201",
+      "template": "OnOffValve",
+      "description": "E-201 蒸気遮断弁",
+      "params": {
+        "failAction": "close",
+        "faultPriority": 6
+      }
+    }
+  ],
+  "interlocks": [
+    {
+      "id": "IL-201",
+      "description": "E-201 過熱・流量喪失 蒸気遮断",
+      "causes": [
+        {
+          "tag": "TT-201",
+          "condition": "hh",
+          "text": "E-201 出口温度 高高"
+        },
+        {
+          "tag": "FT-201",
+          "condition": "ll",
+          "text": "E-201 プロセス液流量 低低",
+          "delay": 5
+        }
+      ],
+      "actions": [
+        {
+          "tag": "XV-201",
+          "action": "close"
+        }
+      ],
+      "reset": {
+        "mode": "manual",
+        "by": "operator",
+        "text": "TT-201 と FT-201 が正常に戻った後、リセット操作で解除"
+      },
+      "firstOut": true,
+      "source": "CE表.csv"
+    }
+  ],
+  "layout": [
+    {
+      "tag": "TT-202",
+      "symbol": "fieldInstrument",
+      "x": 120,
+      "y": 400,
+      "tap": [
+        120,
+        520
+      ]
+    },
+    {
+      "tag": "FT-201",
+      "symbol": "fieldInstrument",
+      "x": 400,
+      "y": 400,
+      "tap": [
+        400,
+        520
+      ]
+    },
+    {
+      "tag": "P-201",
+      "symbol": "pump",
+      "x": 700,
+      "y": 520
+    },
+    {
+      "tag": "XV-201",
+      "symbol": "onOffValve",
+      "x": 520,
+      "y": 200
+    },
+    {
+      "tag": "TV-201",
+      "symbol": "controlValve",
+      "of": "TIC-201",
+      "x": 760,
+      "y": 200
+    },
+    {
+      "tag": "TT-201",
+      "symbol": "fieldInstrument",
+      "x": 1260,
+      "y": 400,
+      "tap": [
+        1260,
+        520
+      ]
+    },
+    {
+      "tag": "TIC-201",
+      "symbol": "controllerInstrument",
+      "x": 1260,
+      "y": 200
+    }
+  ],
+  "statics": [
+    {
+      "id": "E-201",
+      "type": "vessel",
+      "shape": "heatExchanger",
+      "x": 860,
+      "y": 440,
+      "width": 320,
+      "height": 160,
+      "ports": {
+        "tubeIn": [
+          860,
+          520
+        ],
+        "tubeOut": [
+          1180,
+          520
+        ],
+        "steamIn": [
+          920,
+          440
+        ],
+        "drain": [
+          1100,
+          600
+        ]
+      }
+    },
+    {
+      "id": "line-proc-src",
+      "type": "pipe",
+      "from": {
+        "x": 40,
+        "y": 520
+      },
+      "to": "P-201",
+      "label": "プロセス液 受入",
+      "arrow": true
+    },
+    {
+      "id": "line-p-e",
+      "type": "pipe",
+      "from": "P-201",
+      "to": "E-201.tubeIn"
+    },
+    {
+      "id": "line-proc-dis",
+      "type": "pipe",
+      "from": "E-201.tubeOut",
+      "to": {
+        "x": 1560,
+        "y": 520
+      },
+      "label": "プロセス液 払い出し",
+      "arrow": true
+    },
+    {
+      "id": "line-steam-src",
+      "type": "pipe",
+      "from": {
+        "x": 40,
+        "y": 200
+      },
+      "to": "XV-201",
+      "label": "蒸気 供給",
+      "arrow": true
+    },
+    {
+      "id": "line-xv-tv",
+      "type": "pipe",
+      "from": "XV-201",
+      "to": "TV-201"
+    },
+    {
+      "id": "line-tv-e",
+      "type": "pipe",
+      "from": "TV-201",
+      "to": "E-201.steamIn",
+      "via": [
+        [
+          920,
+          200
+        ]
+      ]
+    },
+    {
+      "id": "line-drain",
+      "type": "pipe",
+      "from": "E-201.drain",
+      "to": {
+        "x": 1100,
+        "y": 800
+      },
+      "label": "ドレン",
+      "arrow": true
+    },
+    {
+      "id": "sig-tt-tic",
+      "type": "signal",
+      "from": "TT-201",
+      "to": "TIC-201"
+    },
+    {
+      "id": "sig-tic-tv",
+      "type": "signal",
+      "from": "TIC-201",
+      "to": "TV-201",
+      "via": [
+        [
+          1260,
+          100
+        ],
+        [
+          760,
+          100
+        ]
+      ]
+    }
+  ]
+}

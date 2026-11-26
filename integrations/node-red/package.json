@@ -1,0 +1,13 @@
+{
+  "name": "picot-hmi-node-red",
+  "private": true,
+  "description": "PICOT HMI と PLC（OpenPLC）をつなぐ Node-RED（HMI 06 の 11 章）",
+  "scripts": {
+    "start": "node-red -s settings.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.11.1",
+    "node-red": "4.1.18",
+    "node-red-contrib-modbus": "5.45.2"
+  }
+}

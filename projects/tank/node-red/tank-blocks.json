@@ -1,0 +1,1438 @@
+{
+  "note": "タンクのデモの番地の表（HMI 06 の 10.2）。gen.mjs が作る。手で直さない。Modbus の番地は保持レジスタの番号（0 始まり）、REAL・DINT は 2 ワードで上位が先",
+  "wordOrder": "high_word_first",
+  "rows": [
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "Alive",
+      "ref": "%MW0",
+      "dir": "read",
+      "type": "INT",
+      "modbus": 1024
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxSTS",
+      "ref": "%MW1",
+      "dir": "read",
+      "type": "WORD",
+      "modbus": 1025
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxDIAG",
+      "ref": "%MW2",
+      "dir": "read",
+      "type": "WORD",
+      "modbus": 1026
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxTag",
+      "ref": "%MW4",
+      "dir": "write",
+      "type": "INT",
+      "modbus": 1028
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxItem",
+      "ref": "%MW5",
+      "dir": "write",
+      "type": "INT",
+      "modbus": 1029
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxWriter",
+      "ref": "%MW6",
+      "dir": "write",
+      "type": "INT",
+      "modbus": 1030
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxSeq",
+      "ref": "%MW8",
+      "dir": "write",
+      "type": "INT",
+      "note": "最後に書く（%MD0 の値 → %MW4〜8 を 1 回で）",
+      "modbus": 1032
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxAck",
+      "ref": "%MW10",
+      "dir": "read",
+      "type": "INT",
+      "modbus": 1034
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxResult",
+      "ref": "%MW11",
+      "dir": "read",
+      "type": "INT",
+      "modbus": 1035
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "Scenario",
+      "ref": "%MW20",
+      "dir": "write",
+      "type": "WORD",
+      "note": "デモの筋書き（bit0 加熱・bit1 LT-101 の故障・bit2 LV-101 の固着）。模擬だけ",
+      "modbus": 1044
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "Speed",
+      "ref": "%MW21",
+      "dir": "write",
+      "type": "INT",
+      "note": "デモの速さ（1〜10 倍。0 は 1 倍）。模擬だけ",
+      "modbus": 1045
+    },
+    {
+      "tag": "$system",
+      "n": 0,
+      "field": "BoxValue",
+      "ref": "%MD0",
+      "dir": "write",
+      "type": "REAL",
+      "note": "先に書く",
+      "modbus": 2048
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "STS",
+      "ref": "%MW32",
+      "modbus": 1056,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "MODE",
+      "ref": "%MW33",
+      "modbus": 1057,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "ALM",
+      "ref": "%MW34",
+      "modbus": 1058,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "DIAG",
+      "ref": "%MW35",
+      "modbus": 1059,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "VAL",
+      "ref": "%MW36",
+      "modbus": 1060,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "State",
+      "ref": "%MW37",
+      "modbus": 1061,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "Travel",
+      "ref": "%MD16",
+      "modbus": 2080,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "Remain",
+      "ref": "%MD17",
+      "modbus": 2082,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "RunHours",
+      "ref": "%MD18",
+      "modbus": 2084,
+      "type": "DINT",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "Starts",
+      "ref": "%MD19",
+      "modbus": 2086,
+      "type": "DINT",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "MonTOn",
+      "ref": "%MD20",
+      "modbus": 2088,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "MonTOff",
+      "ref": "%MD21",
+      "modbus": 2090,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "StrokeT",
+      "ref": "%MD22",
+      "modbus": 2092,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "P-101",
+      "n": 1,
+      "block": "PB_DevCore",
+      "field": "StatT",
+      "ref": "%MD23",
+      "modbus": 2094,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "STS",
+      "ref": "%MW64",
+      "modbus": 1088,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "MODE",
+      "ref": "%MW65",
+      "modbus": 1089,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "ALM",
+      "ref": "%MW66",
+      "modbus": 1090,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "DIAG",
+      "ref": "%MW67",
+      "modbus": 1091,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "VAL",
+      "ref": "%MW68",
+      "modbus": 1092,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "State",
+      "ref": "%MW69",
+      "modbus": 1093,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "Travel",
+      "ref": "%MD32",
+      "modbus": 2112,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "Remain",
+      "ref": "%MD33",
+      "modbus": 2114,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "RunHours",
+      "ref": "%MD34",
+      "modbus": 2116,
+      "type": "DINT",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "Starts",
+      "ref": "%MD35",
+      "modbus": 2118,
+      "type": "DINT",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "MonTOn",
+      "ref": "%MD36",
+      "modbus": 2120,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "MonTOff",
+      "ref": "%MD37",
+      "modbus": 2122,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "StrokeT",
+      "ref": "%MD38",
+      "modbus": 2124,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "XV-101",
+      "n": 2,
+      "block": "PB_DevCore",
+      "field": "StatT",
+      "ref": "%MD39",
+      "modbus": 2126,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "STS",
+      "ref": "%MW96",
+      "modbus": 1120,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "MODE",
+      "ref": "%MW97",
+      "modbus": 1121,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "ALM",
+      "ref": "%MW98",
+      "modbus": 1122,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "DIAG",
+      "ref": "%MW99",
+      "modbus": 1123,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "PV",
+      "ref": "%MD48",
+      "modbus": 2144,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "mA",
+      "ref": "%MD49",
+      "modbus": 2146,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "EuLo",
+      "ref": "%MD50",
+      "modbus": 2148,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "EuHi",
+      "ref": "%MD51",
+      "modbus": 2150,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "LimHH",
+      "ref": "%MD52",
+      "modbus": 2152,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "LimH",
+      "ref": "%MD53",
+      "modbus": 2154,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "LimL",
+      "ref": "%MD54",
+      "modbus": 2156,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "LimLL",
+      "ref": "%MD55",
+      "modbus": 2158,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "Hys",
+      "ref": "%MD56",
+      "modbus": 2160,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "FilterT",
+      "ref": "%MD57",
+      "modbus": 2162,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "Inh",
+      "ref": "%MW100",
+      "modbus": 1124,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LT-101",
+      "n": 3,
+      "block": "PB_AnaMon",
+      "field": "SimValue",
+      "ref": "%MD58",
+      "modbus": 2164,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "STS",
+      "ref": "%MW128",
+      "modbus": 1152,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "MODE",
+      "ref": "%MW129",
+      "modbus": 1153,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "ALM",
+      "ref": "%MW130",
+      "modbus": 1154,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "DIAG",
+      "ref": "%MW131",
+      "modbus": 1155,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "PV",
+      "ref": "%MD64",
+      "modbus": 2176,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "mA",
+      "ref": "%MD65",
+      "modbus": 2178,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "EuLo",
+      "ref": "%MD66",
+      "modbus": 2180,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "EuHi",
+      "ref": "%MD67",
+      "modbus": 2182,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "LimHH",
+      "ref": "%MD68",
+      "modbus": 2184,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "LimH",
+      "ref": "%MD69",
+      "modbus": 2186,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "LimL",
+      "ref": "%MD70",
+      "modbus": 2188,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "LimLL",
+      "ref": "%MD71",
+      "modbus": 2190,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "Hys",
+      "ref": "%MD72",
+      "modbus": 2192,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "FilterT",
+      "ref": "%MD73",
+      "modbus": 2194,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "Inh",
+      "ref": "%MW132",
+      "modbus": 1156,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "TT-101",
+      "n": 4,
+      "block": "PB_AnaMon",
+      "field": "SimValue",
+      "ref": "%MD74",
+      "modbus": 2196,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "STS",
+      "ref": "%MW160",
+      "modbus": 1184,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "MODE",
+      "ref": "%MW161",
+      "modbus": 1185,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "ALM",
+      "ref": "%MW162",
+      "modbus": 1186,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "DIAG",
+      "ref": "%MW163",
+      "modbus": 1187,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "PV",
+      "ref": "%MD80",
+      "modbus": 2208,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "mA",
+      "ref": "%MD81",
+      "modbus": 2210,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "EuLo",
+      "ref": "%MD82",
+      "modbus": 2212,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "EuHi",
+      "ref": "%MD83",
+      "modbus": 2214,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "LimHH",
+      "ref": "%MD84",
+      "modbus": 2216,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "LimH",
+      "ref": "%MD85",
+      "modbus": 2218,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "LimL",
+      "ref": "%MD86",
+      "modbus": 2220,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "LimLL",
+      "ref": "%MD87",
+      "modbus": 2222,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "Hys",
+      "ref": "%MD88",
+      "modbus": 2224,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "FilterT",
+      "ref": "%MD89",
+      "modbus": 2226,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "Inh",
+      "ref": "%MW164",
+      "modbus": 1188,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "PT-101",
+      "n": 5,
+      "block": "PB_AnaMon",
+      "field": "SimValue",
+      "ref": "%MD90",
+      "modbus": 2228,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "STS",
+      "ref": "%MW192",
+      "modbus": 1216,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "MODE",
+      "ref": "%MW193",
+      "modbus": 1217,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "ALM",
+      "ref": "%MW194",
+      "modbus": 1218,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "DIAG",
+      "ref": "%MW195",
+      "modbus": 1219,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "VAL",
+      "ref": "%MW196",
+      "modbus": 1220,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "OnDelay",
+      "ref": "%MD96",
+      "modbus": 2240,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "OffDelay",
+      "ref": "%MD97",
+      "modbus": 2242,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "Inh",
+      "ref": "%MW197",
+      "modbus": 1221,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LSHH-101",
+      "n": 6,
+      "block": "PB_BinMon",
+      "field": "SimValue",
+      "ref": "%MW198",
+      "modbus": 1222,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "STS",
+      "ref": "%MW224",
+      "modbus": 1248,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "MODE",
+      "ref": "%MW225",
+      "modbus": 1249,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "ALM",
+      "ref": "%MW226",
+      "modbus": 1250,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "DIAG",
+      "ref": "%MW227",
+      "modbus": 1251,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "VAL",
+      "ref": "%MW228",
+      "modbus": 1252,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "PV",
+      "ref": "%MD112",
+      "modbus": 2272,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "SP",
+      "ref": "%MD113",
+      "modbus": 2274,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "MV",
+      "ref": "%MD114",
+      "modbus": 2276,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "BkSp",
+      "ref": "%MD115",
+      "modbus": 2278,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "PB",
+      "ref": "%MD116",
+      "modbus": 2280,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "TI",
+      "ref": "%MD117",
+      "modbus": 2282,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "TD",
+      "ref": "%MD118",
+      "modbus": 2284,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "MvLo",
+      "ref": "%MD119",
+      "modbus": 2286,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LIC-101",
+      "n": 7,
+      "block": "PB_Pid",
+      "field": "MvHi",
+      "ref": "%MD120",
+      "modbus": 2288,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "STS",
+      "ref": "%MW256",
+      "modbus": 1280,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "MODE",
+      "ref": "%MW257",
+      "modbus": 1281,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "ALM",
+      "ref": "%MW258",
+      "modbus": 1282,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "DIAG",
+      "ref": "%MW259",
+      "modbus": 1283,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "VAL",
+      "ref": "%MW260",
+      "modbus": 1284,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Cause",
+      "ref": "%MW261",
+      "modbus": 1285,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Raw",
+      "ref": "%MW262",
+      "modbus": 1286,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Mem",
+      "ref": "%MW263",
+      "modbus": 1287,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "First",
+      "ref": "%MW264",
+      "modbus": 1288,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "FirstNo",
+      "ref": "%MW265",
+      "modbus": 1289,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "FirstTime",
+      "ref": "%MD128",
+      "modbus": 2304,
+      "type": "DINT",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay1",
+      "ref": "%MD129",
+      "modbus": 2306,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay2",
+      "ref": "%MD130",
+      "modbus": 2308,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay3",
+      "ref": "%MD131",
+      "modbus": 2310,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay4",
+      "ref": "%MD132",
+      "modbus": 2312,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay5",
+      "ref": "%MD133",
+      "modbus": 2314,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay6",
+      "ref": "%MD134",
+      "modbus": 2316,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay7",
+      "ref": "%MD135",
+      "modbus": 2318,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "IL-101",
+      "n": 8,
+      "block": "PB_Intlk",
+      "field": "Delay8",
+      "ref": "%MD136",
+      "modbus": 2320,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "STS",
+      "ref": "%MW288",
+      "modbus": 1312,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "MODE",
+      "ref": "%MW289",
+      "modbus": 1313,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "ALM",
+      "ref": "%MW290",
+      "modbus": 1314,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "DIAG",
+      "ref": "%MW291",
+      "modbus": 1315,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "VAL",
+      "ref": "%MW292",
+      "modbus": 1316,
+      "type": "WORD",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "In",
+      "ref": "%MD144",
+      "modbus": 2336,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "OutPct",
+      "ref": "%MD145",
+      "modbus": 2338,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "Pos",
+      "ref": "%MD146",
+      "modbus": 2340,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "Dev",
+      "ref": "%MD147",
+      "modbus": 2342,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "mA",
+      "ref": "%MD148",
+      "modbus": 2344,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "DevLim",
+      "ref": "%MD149",
+      "modbus": 2346,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "DevHys",
+      "ref": "%MD150",
+      "modbus": 2348,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "DevT",
+      "ref": "%MD151",
+      "modbus": 2350,
+      "type": "REAL",
+      "dir": "read"
+    },
+    {
+      "tag": "LV-101",
+      "n": 9,
+      "block": "PB_AnaOut",
+      "field": "SafePct",
+      "ref": "%MD152",
+      "modbus": 2352,
+      "type": "REAL",
+      "dir": "read"
+    }
+  ]
+}

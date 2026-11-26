@@ -1,0 +1,101 @@
+{
+  "version": "0.5",
+  "note": "見ながら調整する値。規則（画面作成基準）は変えずに、ここだけ変える",
+
+  "screen": {
+    "referenceMonitor": "1920x1080（24型フルHD）",
+    "canvas": { "width": 1600, "height": 900, "note": "論理座標。基準モニターでは1.2倍で表示。縦横比16:9を守り、別サイズのモニターでは拡大縮小する" },
+    "header": { "y": 0, "height": 56, "note": "画面名・ユニット・時刻・通信状態・警報件数（高/中/低）" },
+    "alarmBanner": { "height": 44, "expandedHeight": 132, "position": "bottom", "note": "通常は最新の未確認警報1行。展開で3行" },
+    "processArea": { "x": 0, "y": 56, "width": 1600, "height": 800, "margin": 40, "grid": 20 },
+    "faceplate": { "width": 480, "height": 760, "y": 70, "placement": "opposite", "note": "開いた機器を隠さないよう、機器が画面の右半分なら左端、左半分なら右端に開く" },
+    "maxInstances": 30,
+    "fontMin": 12
+  },
+
+  "theme": "standard",
+  "themes": {
+    "standard": {},
+    "conventional": {
+      "note": "従来型（既存の現場の慣習に合わせる）。開・運転＝緑、閉・停止＝赤、動作中＝黄。赤が警報と状態の両方の意味を持つため、警報は形と数字での区別が前提",
+      "deviceOn": "#2e7d32",
+      "deviceOff": "#d32f2f",
+      "deviceTransit": "#f2a100"
+    },
+    "cvd": {
+      "note": "色覚対応（赤と緑を区別しにくい人向け）。Okabe-Ito 配色を参考",
+      "alarmHigh": "#d55e00",
+      "alarmMedium": "#e69f00",
+      "alarmLow": "#0072b2",
+      "limitMarker": "#d55e00"
+    }
+  },
+
+  "color": {
+    "background": "#d6d6d2",
+    "header": "#c4c4bf",
+    "panel": "#e4e4e0",
+    "pipe": "#7a7a76",
+    "signal": "#7a7a76",
+    "equipmentLine": "#3c3c3a",
+    "equipmentFillOn": "#3c3c3a",
+    "equipmentFillOff": "#e4e4e0",
+    "deviceOn": "#3c3c3a",
+    "deviceOff": "#e4e4e0",
+    "text": "#1a1a1a",
+    "textSub": "#55554f",
+    "value": "#0f1f3a",
+    "barTrack": "#ecece8",
+    "barNormal": "#b4b4ae",
+    "barPointer": "#1a1a1a",
+    "liquid": "#a9b4bf",
+    "limitMarker": "#d32f2f",
+    "spMarker": "#1a1a1a",
+    "trendPv": "#1a1a1a",
+    "trendSp": "#55554f",
+    "trendMv": "#8c8c86",
+    "trendGrid": "#cfcfca",
+    "alarmHigh": "#d32f2f",
+    "alarmMedium": "#f2a100",
+    "alarmLow": "#1e6fd9",
+    "pin": "#1b5e9e",
+    "pinText": "#ffffff"
+  },
+
+  "alarmClassFromPriority": [
+    { "min": 8, "max": 10, "class": "high", "shape": "diamond", "label": "1" },
+    { "min": 5, "max": 7, "class": "medium", "shape": "triangle", "label": "2" },
+    { "min": 2, "max": 4, "class": "low", "shape": "square", "label": "3" },
+    { "min": 1, "max": 1, "class": "log", "shape": "none", "label": "" }
+  ],
+
+  "typography": {
+    "note": "文字の段階（画面作成基準 G-8。2026-11-23 決定）。強弱は色ではなく大きさと太さで付ける。①値 ②名前（タグは機能記号も番号も同じ強さ）③単位・状態 ④説明",
+    "value": 26,
+    "valueSub": 20,
+    "name": 16,
+    "unit": 12,
+    "caption": 11,
+    "mono": "'Noto Sans Mono CJK JP','Noto Sans Mono','DejaVu Sans Mono',monospace"
+  },
+  "size": {
+    "pipeWidth": 4,
+    "signalDash": [8, 6],
+    "instrumentRadius": 30,
+    "barWidth": 140,
+    "barHeight": 12,
+    "sparkHeight": 22,
+    "fontTag": 15,
+    "fontValue": 22,
+    "fontLabel": 14
+  },
+
+  "trend": { "faceplateMinutes": 10, "sparkMinutes": 10 },
+
+  "decimalsPercent": 1,
+  "decimalsByRangeWidth": [
+    { "below": 10, "decimals": 2 },
+    { "below": 100, "decimals": 1 },
+    { "below": 1e12, "decimals": 0 }
+  ]
+}

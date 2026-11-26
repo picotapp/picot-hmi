@@ -1,0 +1,338 @@
+{
+  "standardVersion": "画面作成基準 v0.3",
+  "id": "reactor-pressure",
+  "title": "R-401 圧力制御",
+  "unit": "反応設備",
+  "level": "L2",
+  "canvas": {
+    "width": 1600,
+    "height": 900
+  },
+  "instances": [
+    {
+      "tag": "PT-401",
+      "template": "AnalogInput",
+      "description": "R-401 圧力",
+      "params": {
+        "eu": "kPa",
+        "rangeLo": 0,
+        "rangeHi": 500,
+        "alarms": {
+          "h": {
+            "limit": 350,
+            "priority": 5
+          },
+          "hh": {
+            "limit": 400,
+            "priority": 9
+          }
+        }
+      }
+    },
+    {
+      "tag": "PIC-401",
+      "template": "PidController",
+      "description": "R-401 圧力調節",
+      "params": {
+        "pvSource": "PT-401",
+        "eu": "kPa",
+        "rangeLo": 0,
+        "rangeHi": 500,
+        "action": "direct",
+        "outputValve": "PV-401",
+        "valveDescription": "R-401 ベント調節弁",
+        "failAction": "open",
+        "initial": {
+          "sp": 250
+        }
+      }
+    },
+    {
+      "tag": "TT-401",
+      "template": "AnalogInput",
+      "description": "R-401 温度",
+      "params": {
+        "eu": "℃",
+        "rangeLo": 0,
+        "rangeHi": 200,
+        "alarms": {
+          "h": {
+            "limit": 140,
+            "priority": 5
+          },
+          "hh": {
+            "limit": 160,
+            "priority": 9
+          }
+        }
+      }
+    },
+    {
+      "tag": "LT-401",
+      "template": "AnalogInput",
+      "description": "R-401 液面",
+      "params": {
+        "eu": "%",
+        "rangeLo": 0,
+        "rangeHi": 100,
+        "alarms": {
+          "h": {
+            "limit": 80,
+            "priority": 5
+          },
+          "l": {
+            "limit": 20,
+            "priority": 4
+          }
+        }
+      }
+    },
+    {
+      "tag": "PSHH-401",
+      "template": "DigitalInput",
+      "description": "R-401 圧力上上限",
+      "params": {
+        "activeText": "動作",
+        "normalText": "正常",
+        "alarmOnActive": true,
+        "priority": 10
+      }
+    },
+    {
+      "tag": "P-401",
+      "template": "Pump",
+      "description": "R-401 原料フィードポンプ",
+      "params": {
+        "faultPriority": 6
+      }
+    },
+    {
+      "tag": "XV-401",
+      "template": "OnOffValve",
+      "description": "R-401 原料遮断弁",
+      "params": {
+        "failAction": "close",
+        "faultPriority": 6
+      }
+    }
+  ],
+  "interlocks": [
+    {
+      "id": "IL-401",
+      "description": "R-401 圧力・温度上上限 原料停止",
+      "causes": [
+        {
+          "tag": "PSHH-401",
+          "condition": "active",
+          "text": "R-401 圧力上上限 動作"
+        },
+        {
+          "tag": "TT-401",
+          "condition": "hh",
+          "text": "R-401 温度 高高"
+        }
+      ],
+      "actions": [
+        {
+          "tag": "XV-401",
+          "action": "close"
+        },
+        {
+          "tag": "P-401",
+          "action": "stop"
+        }
+      ],
+      "reset": {
+        "mode": "manual",
+        "by": "engineer",
+        "text": "PSHH-401 と TT-401 が正常に戻った後、リセット操作で解除"
+      },
+      "firstOut": true,
+      "source": "CE表.csv"
+    }
+  ],
+  "layout": [
+    {
+      "tag": "P-401",
+      "symbol": "pump",
+      "x": 240,
+      "y": 620
+    },
+    {
+      "tag": "XV-401",
+      "symbol": "onOffValve",
+      "x": 480,
+      "y": 620
+    },
+    {
+      "tag": "PT-401",
+      "symbol": "fieldInstrument",
+      "x": 680,
+      "y": 180,
+      "tap": [
+        680,
+        300
+      ]
+    },
+    {
+      "tag": "PSHH-401",
+      "symbol": "fieldInstrument",
+      "x": 1000,
+      "y": 340,
+      "tap": [
+        900,
+        340
+      ]
+    },
+    {
+      "tag": "TT-401",
+      "symbol": "fieldInstrument",
+      "x": 1000,
+      "y": 460,
+      "tap": [
+        900,
+        460
+      ]
+    },
+    {
+      "tag": "LT-401",
+      "symbol": "fieldInstrument",
+      "x": 1000,
+      "y": 580,
+      "tap": [
+        900,
+        580
+      ]
+    },
+    {
+      "tag": "PIC-401",
+      "symbol": "controllerInstrument",
+      "x": 1300,
+      "y": 120
+    },
+    {
+      "tag": "PV-401",
+      "symbol": "controlValve",
+      "of": "PIC-401",
+      "x": 1300,
+      "y": 260
+    }
+  ],
+  "statics": [
+    {
+      "id": "R-401",
+      "type": "vessel",
+      "shape": "tank",
+      "x": 640,
+      "y": 300,
+      "width": 260,
+      "height": 420,
+      "levelFrom": "LT-401",
+      "ports": {
+        "inlet": [
+          640,
+          380
+        ],
+        "vent": [
+          840,
+          300
+        ],
+        "outlet": [
+          770,
+          720
+        ]
+      }
+    },
+    {
+      "id": "line-src",
+      "type": "pipe",
+      "from": {
+        "x": 60,
+        "y": 620
+      },
+      "to": "P-401",
+      "label": "原料 受入",
+      "arrow": true
+    },
+    {
+      "id": "line-p-xv",
+      "type": "pipe",
+      "from": "P-401",
+      "to": "XV-401"
+    },
+    {
+      "id": "line-xv-r",
+      "type": "pipe",
+      "from": "XV-401",
+      "to": "R-401.inlet",
+      "via": [
+        [
+          580,
+          620
+        ],
+        [
+          580,
+          380
+        ]
+      ]
+    },
+    {
+      "id": "line-vent",
+      "type": "pipe",
+      "from": "R-401.vent",
+      "to": "PV-401",
+      "via": [
+        [
+          840,
+          260
+        ]
+      ]
+    },
+    {
+      "id": "line-flare",
+      "type": "pipe",
+      "from": "PV-401",
+      "to": {
+        "x": 1540,
+        "y": 260
+      },
+      "label": "フレア",
+      "arrow": true
+    },
+    {
+      "id": "line-prod",
+      "type": "pipe",
+      "from": "R-401.outlet",
+      "to": {
+        "x": 1540,
+        "y": 780
+      },
+      "via": [
+        [
+          770,
+          780
+        ]
+      ],
+      "label": "製品 払い出し",
+      "arrow": true
+    },
+    {
+      "id": "sig-pt-pic",
+      "type": "signal",
+      "from": "PT-401",
+      "to": "PIC-401",
+      "via": [
+        [
+          680,
+          120
+        ]
+      ]
+    },
+    {
+      "id": "sig-pic-pv",
+      "type": "signal",
+      "from": "PIC-401",
+      "to": "PV-401"
+    }
+  ]
+}

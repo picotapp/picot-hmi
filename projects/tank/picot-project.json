@@ -1,0 +1,26 @@
+{
+  "format": "picot-hmi-project",
+  "formatVersion": 1,
+  "name": "tank",
+  "title": "タンクの液面制御（PICOT HMI のデモ）",
+  "screen": "screens/02_画面定義例_タンク液面制御.json",
+  "settings": "screens/04_設定値.json",
+  "connections": [
+    {
+      "name": "tank",
+      "mode": "standard",
+      "ws": "/ws/tank",
+      "modbus": { "host": "127.0.0.1", "port": 1502, "unitId": 1 },
+      "map": "node-red/tank-blocks.json",
+      "plc": "plc/tank"
+    },
+    {
+      "name": "legacy",
+      "mode": "proxy",
+      "ws": "/ws/tank-legacy",
+      "modbus": { "host": "127.0.0.1", "port": 1503, "unitId": 1 },
+      "map": "node-red/tank-legacy.json",
+      "plc": "plc/legacy"
+    }
+  ]
+}

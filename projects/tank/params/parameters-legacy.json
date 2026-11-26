@@ -1,0 +1,105 @@
+{
+  "format": "picot-hmi-parameters",
+  "formatVersion": 1,
+  "project": "tank-level-control",
+  "projectVersion": "sha-7dbc5ffbee",
+  "savedAt": "2026-11-25T05:54:29.109Z",
+  "params": [
+    {
+      "tag": "LT-101",
+      "attribute": "limitHH",
+      "value": 90,
+      "unit": "%"
+    },
+    {
+      "tag": "LT-101",
+      "attribute": "limitH",
+      "value": 80,
+      "unit": "%"
+    },
+    {
+      "tag": "LT-101",
+      "attribute": "limitL",
+      "value": 20,
+      "unit": "%"
+    },
+    {
+      "tag": "LT-101",
+      "attribute": "limitLL",
+      "value": 10,
+      "unit": "%"
+    },
+    {
+      "tag": "LT-101",
+      "attribute": "hysteresis",
+      "value": 1,
+      "unit": "%"
+    },
+    {
+      "tag": "TT-101",
+      "attribute": "limitHH",
+      "value": 70,
+      "unit": "℃"
+    },
+    {
+      "tag": "TT-101",
+      "attribute": "limitH",
+      "value": 60,
+      "unit": "℃"
+    },
+    {
+      "tag": "TT-101",
+      "attribute": "hysteresis",
+      "value": 1,
+      "unit": "℃"
+    },
+    {
+      "tag": "PT-101",
+      "attribute": "limitL",
+      "value": 0.1,
+      "unit": "MPa"
+    },
+    {
+      "tag": "PT-101",
+      "attribute": "hysteresis",
+      "value": 0.01,
+      "unit": "MPa"
+    },
+    {
+      "tag": "LIC-101",
+      "attribute": "sp",
+      "value": 50,
+      "unit": "%"
+    },
+    {
+      "tag": "LIC-101",
+      "attribute": "pb",
+      "value": 120,
+      "unit": "%"
+    },
+    {
+      "tag": "LIC-101",
+      "attribute": "ti",
+      "value": 300,
+      "unit": "s"
+    },
+    {
+      "tag": "LIC-101",
+      "attribute": "td",
+      "value": 0,
+      "unit": "s"
+    },
+    {
+      "tag": "LIC-101",
+      "attribute": "mvLo",
+      "value": 0,
+      "unit": "%"
+    },
+    {
+      "tag": "LIC-101",
+      "attribute": "mvHi",
+      "value": 100,
+      "unit": "%"
+    }
+  ]
+}

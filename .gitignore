@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-demo/
+check/out/
+# integrations（HMI 06 の 11.5）：生成物・実行時のファイル・入れたもの
+integrations/node-red/node_modules/
+integrations/node-red/.node-red/
+integrations/node-red/lib/
+integrations/openplc/**/gen/
+integrations/openplc/**/program.zip
+integrations/openplc/tank/test_tank.st
+.credentials
+# プロジェクトフォルダー（HMI 07 の 2 章）：記録・バックアップ・PLC に送ったプログラム（build.sh が置く）は Git に入れない
+projects/*/records/
+projects/*/backups/
+projects/*/plc/*/program.zip
+projects/*/plc/*/src/

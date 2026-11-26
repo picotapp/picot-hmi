@@ -1,0 +1,37 @@
+{
+  "name": "picot-hmi",
+  "version": "0.1.0",
+  "description": "ISA-101 の考え方に沿ったオブジェクト指向の HMI 部品（PICOT HMI）",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/picot-hmi.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 3220",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build:lib": "vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "annotations": "node scripts/annotations.mjs",
+    "build:bridge": "vite build -c vite.bridge.config.ts",
+    "picot": "vite-node src/cli/picot.ts --",
+    "catalog": "vite-node scripts/catalog.ts -- --write"
+  },
+  "dependencies": {
+    "lit": "^3.3.3",
+    "picot-blocks-ref": "file:vendor/picot-blocks/js"
+  },
+  "devDependencies": {
+    "@types/better-sqlite3": "^9.6.0",
+    "@types/node": "^20.19.43",
+    "@types/ws": "^8.18.2",
+    "ajv": "^8.17.1",
+    "better-sqlite3": "^12.11.1",
+    "fflate": "^0.8.3",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7",
+    "ws": "^8.23.0"
+  }
+}

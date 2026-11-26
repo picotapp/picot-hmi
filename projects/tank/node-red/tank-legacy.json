@@ -1,0 +1,42 @@
+{
+  "format": "picot-hmi-map",
+  "version": 1,
+  "mode": "proxy",
+  "screen": "tank-level-control",
+  "note": "既存システム風の PLC（integrations/openplc/legacy）の対応表（HMI 06 の 12.3、LG-3）。手で書く。番地は保持レジスタの番号（0 始まり）、REAL は下位ワードが先。write は書き込みを許可する画面の属性（許可リスト：LG-4。3a は LIC-101 の SP と P-101 の運転指令だけ）",
+  "plc": { "protocol": "modbus-tcp", "host": "127.0.0.1", "port": 1503, "unitId": 1, "pollMs": 500 },
+  "wordOrder": "low_word_first",
+  "points": [
+    { "tag": "LT-101", "signal": "PV", "address": 0, "type": "INT", "scale": 0.1 },
+    { "tag": "TT-101", "signal": "PV", "address": 1, "type": "INT", "scale": 0.1 },
+    { "tag": "PT-101", "signal": "PV", "address": 2, "type": "INT", "scale": 0.001 },
+    { "tag": "LSHH-101", "signal": "Active", "address": 3, "type": "BIT", "bit": 0 },
+    { "tag": "P-101", "signal": "Run", "address": 3, "type": "BIT", "bit": 1 },
+    { "tag": "XV-101", "signal": "Open", "address": 3, "type": "BIT", "bit": 2 },
+    { "tag": "XV-101", "signal": "Closed", "address": 3, "type": "BIT", "bit": 3 },
+    { "tag": "IL-101", "signal": "Trip", "address": 3, "type": "BIT", "bit": 4 },
+    { "tag": "LIC-101", "signal": "Mode", "address": 10, "type": "INT" },
+    { "tag": "P-101", "signal": "Cmd", "address": 11, "type": "INT", "write": "command" },
+    { "tag": "XV-101", "signal": "Cmd", "address": 12, "type": "INT" },
+    { "tag": "LIC-101", "signal": "SP", "address": 2048, "type": "REAL", "write": "sp" },
+    { "tag": "LIC-101", "signal": "MV", "address": 2050, "type": "REAL" },
+    { "tag": "LIC-101", "signal": "PB", "address": 2052, "type": "REAL" },
+    { "tag": "LIC-101", "signal": "TI", "address": 2054, "type": "REAL" },
+    { "tag": "LIC-101", "signal": "TD", "address": 2056, "type": "REAL" }
+  ],
+  "demo": {
+    "scenario": 20,
+    "speed": 21,
+    "acts": {
+      "high": [
+        { "address": 10, "type": "INT", "value": 0 },
+        { "address": 2050, "type": "REAL", "value": 5 }
+      ],
+      "reset": [
+        { "address": 10, "type": "INT", "value": 1 },
+        { "address": 13, "type": "INT", "value": 1 },
+        { "address": 12, "type": "INT", "value": 1 }
+      ]
+    }
+  }
+}
