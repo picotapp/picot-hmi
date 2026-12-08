@@ -58,4 +58,4 @@ npm run build      # 型チェック＋デモのビルド
 
 ## 商標
 
-Modbus、OpenPLC、Node-RED、CODESYS、STruC++、三菱電機（GX Works）、Siemens、Rockwell Automation、ABB、横河電機（CENTUM）、NAMUR、Apple、Microsoft Excel などは、それぞれの権利者の商標または登録商標です。このソフトウェアは各社の製品と関係がなく、各社が認めたものでもありません。仕様書の中の各社の製品への言及は、公開されているマニュアルを読んで確かめたもので、出典（文書番号・章）を書いています。
+このリポジトリに出てくる Modbus、OpenPLC、Node-RED、STruC++、Rockwell Automation、Microsoft Excel は、それぞれの権利者の商標または登録商標です。このソフトウェアは各社の製品と関係がなく、各社が認めたものでもありません。仕様書の中の各社の製品への言及は、公開されているマニュアルを読んで確かめたもので、出典（文書番号・章）を書いています。同梱の PICOT Blocks（`vendor/picot-blocks`）に出てくるものは、その README の商標の節を見てください。
